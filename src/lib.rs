@@ -1,12 +1,15 @@
 #![no_std]
 
 extern crate embedded_hal as hal;
+extern crate embedded_hal_async as hal_async;
+// use embedded_hal_async::spi::SpiDevice
 
 #[cfg(feature = "std")]
 extern crate std;
 
 use core::fmt::{self, Display, Formatter};
-use hal::{digital::PinState, spi::SpiDevice};
+use hal::digital::PinState;
+use hal_async::spi::SpiDevice;
 
 #[macro_use]
 pub mod lowlevel;
@@ -96,157 +99,157 @@ where
     }
 
     /// Command Strobe: Reset chip
-    pub fn reset_chip(&mut self) -> Result<(), Error<SpiE>> {
-        self.0.write_cmd_strobe(Command::SRES)?;
+    pub async fn reset_chip(&mut self) -> Result<(), Error<SpiE>> {
+        self.0.write_cmd_strobe(Command::SRES).await?;
         Ok(())
     }
 
     /// Command Strobe: Enable and calibrate frequency synthesizer
-    pub fn enable_and_cal_freq_synth(&mut self) -> Result<(), Error<SpiE>> {
-        self.0.write_cmd_strobe(Command::SFSTXON)?;
+    pub async fn enable_and_cal_freq_synth(&mut self) -> Result<(), Error<SpiE>> {
+        self.0.write_cmd_strobe(Command::SFSTXON).await?;
         Ok(())
     }
 
     /// Command Strobe: Turn off crystal oscillator
-    pub fn turn_off_xosc(&mut self) -> Result<(), Error<SpiE>> {
-        self.0.write_cmd_strobe(Command::SXOFF)?;
+    pub async fn turn_off_xosc(&mut self) -> Result<(), Error<SpiE>> {
+        self.0.write_cmd_strobe(Command::SXOFF).await?;
         Ok(())
     }
 
     /// Command Strobe: Calibrate frequency synthesizer and turn it off
-    pub fn cal_freq_synth_and_turn_off(&mut self) -> Result<(), Error<SpiE>> {
-        self.0.write_cmd_strobe(Command::SCAL)?;
+    pub async fn cal_freq_synth_and_turn_off(&mut self) -> Result<(), Error<SpiE>> {
+        self.0.write_cmd_strobe(Command::SCAL).await?;
         Ok(())
     }
 
     /// Command Strobe: Enable RX
-    pub fn enable_rx(&mut self) -> Result<(), Error<SpiE>> {
-        self.0.write_cmd_strobe(Command::SRX)?;
+    pub async fn enable_rx(&mut self) -> Result<(), Error<SpiE>> {
+        self.0.write_cmd_strobe(Command::SRX).await?;
         Ok(())
     }
 
     /// Command Strobe: Enable TX
-    pub fn enable_tx(&mut self) -> Result<(), Error<SpiE>> {
-        self.0.write_cmd_strobe(Command::STX)?;
+    pub async fn enable_tx(&mut self) -> Result<(), Error<SpiE>> {
+        self.0.write_cmd_strobe(Command::STX).await?;
         Ok(())
     }
 
     /// Command Strobe: Exit RX / TX, turn off frequency synthesizer
-    pub fn exit_rx_tx(&mut self) -> Result<(), Error<SpiE>> {
-        self.0.write_cmd_strobe(Command::SIDLE)?;
+    pub async fn exit_rx_tx(&mut self) -> Result<(), Error<SpiE>> {
+        self.0.write_cmd_strobe(Command::SIDLE).await?;
         Ok(())
     }
 
     /// Command Strobe: Start automatic RX polling sequence (Wake-on-Radio)
-    pub fn start_wake_on_radio(&mut self) -> Result<(), Error<SpiE>> {
-        self.0.write_cmd_strobe(Command::SWOR)?;
+    pub async fn start_wake_on_radio(&mut self) -> Result<(), Error<SpiE>> {
+        self.0.write_cmd_strobe(Command::SWOR).await?;
         Ok(())
     }
 
     /// Command Strobe: Enter power down mode when CSn goes high
-    pub fn enter_power_down_mode(&mut self) -> Result<(), Error<SpiE>> {
-        self.0.write_cmd_strobe(Command::SPWD)?;
+    pub async fn enter_power_down_mode(&mut self) -> Result<(), Error<SpiE>> {
+        self.0.write_cmd_strobe(Command::SPWD).await?;
         Ok(())
     }
 
     /// Command Strobe: Flush the RX FIFO buffer
-    pub fn flush_rx_fifo_buffer(&mut self) -> Result<(), Error<SpiE>> {
-        self.0.write_cmd_strobe(Command::SFRX)?;
+    pub async fn flush_rx_fifo_buffer(&mut self) -> Result<(), Error<SpiE>> {
+        self.0.write_cmd_strobe(Command::SFRX).await?;
         Ok(())
     }
 
     /// Command Strobe: Flush the TX FIFO buffer
-    pub fn flush_tx_fifo_buffer(&mut self) -> Result<(), Error<SpiE>> {
-        self.0.write_cmd_strobe(Command::SFTX)?;
+    pub async fn flush_tx_fifo_buffer(&mut self) -> Result<(), Error<SpiE>> {
+        self.0.write_cmd_strobe(Command::SFTX).await?;
         Ok(())
     }
 
     /// Command Strobe: Reset real time clock to Event1 value
-    pub fn reset_rtc_to_event1(&mut self) -> Result<(), Error<SpiE>> {
-        self.0.write_cmd_strobe(Command::SWORRST)?;
+    pub async fn reset_rtc_to_event1(&mut self) -> Result<(), Error<SpiE>> {
+        self.0.write_cmd_strobe(Command::SWORRST).await?;
         Ok(())
     }
 
     /// Command Strobe: No operation. May be used to get access to the chip status byte
-    pub fn no_operation(&mut self) -> Result<(), Error<SpiE>> {
-        self.0.write_cmd_strobe(Command::SNOP)?;
+    pub async fn no_operation(&mut self) -> Result<(), Error<SpiE>> {
+        self.0.write_cmd_strobe(Command::SNOP).await?;
         Ok(())
     }
 
     /// Set the GDO0 Output Pin Configuration
-    pub fn set_gdo0_config(&mut self, config: GdoCfg) -> Result<(), Error<SpiE>> {
+    pub async fn set_gdo0_config(&mut self, config: GdoCfg) -> Result<(), Error<SpiE>> {
         self.0.modify_register(Config::IOCFG0, |r| {
             IOCFG0(r).modify().gdo0_cfg(config.into()).bits()
-        })?;
+        }).await?;
         Ok(())
     }
 
     /// Set the GDO1 Output Pin Configuration
-    pub fn set_gdo1_config(&mut self, config: GdoCfg) -> Result<(), Error<SpiE>> {
+    pub async fn set_gdo1_config(&mut self, config: GdoCfg) -> Result<(), Error<SpiE>> {
         self.0.modify_register(Config::IOCFG1, |r| {
             IOCFG1(r).modify().gdo1_cfg(config.into()).bits()
-        })?;
+        }).await?;
         Ok(())
     }
 
     /// Set the GDO2 Output Pin Configuration
-    pub fn set_gdo2_config(&mut self, config: GdoCfg) -> Result<(), Error<SpiE>> {
+    pub async fn set_gdo2_config(&mut self, config: GdoCfg) -> Result<(), Error<SpiE>> {
         self.0.modify_register(Config::IOCFG2, |r| {
             IOCFG2(r).modify().gdo2_cfg(config.into()).bits()
-        })?;
+        }).await?;
         Ok(())
     }
 
     /// Set the GDO0 Active Output State
-    pub fn set_gdo0_active_state(&mut self, state: PinState) -> Result<(), Error<SpiE>> {
+    pub async fn set_gdo0_active_state(&mut self, state: PinState) -> Result<(), Error<SpiE>> {
         let value = match state {
             PinState::Low => 1,
             PinState::High => 0,
         };
 
         // Invert output, i.e. select active low (1) / high (0)
-        self.0.modify_register(Config::IOCFG0, |r| IOCFG0(r).modify().gdo0_inv(value).bits())?;
+        self.0.modify_register(Config::IOCFG0, |r| IOCFG0(r).modify().gdo0_inv(value).bits()).await?;
         Ok(())
     }
 
     /// Set the GDO1 Active Output State
-    pub fn set_gdo1_active_state(&mut self, state: PinState) -> Result<(), Error<SpiE>> {
+    pub async fn set_gdo1_active_state(&mut self, state: PinState) -> Result<(), Error<SpiE>> {
         let value = match state {
             PinState::Low => 1,
             PinState::High => 0,
         };
 
         // Invert output, i.e. select active low (1) / high (0)
-        self.0.modify_register(Config::IOCFG1, |r| IOCFG1(r).modify().gdo1_inv(value).bits())?;
+        self.0.modify_register(Config::IOCFG1, |r| IOCFG1(r).modify().gdo1_inv(value).bits()).await?;
         Ok(())
     }
 
     /// Set the GDO2 Active Output State
-    pub fn set_gdo2_active_state(&mut self, state: PinState) -> Result<(), Error<SpiE>> {
+    pub async fn set_gdo2_active_state(&mut self, state: PinState) -> Result<(), Error<SpiE>> {
         let value = match state {
             PinState::Low => 1,
             PinState::High => 0,
         };
 
         // Invert output, i.e. select active low (1) / high (0)
-        self.0.modify_register(Config::IOCFG2, |r| IOCFG2(r).modify().gdo2_inv(value).bits())?;
+        self.0.modify_register(Config::IOCFG2, |r| IOCFG2(r).modify().gdo2_inv(value).bits()).await?;
         Ok(())
     }
 
     /// Enable analog temperature sensor
-    pub fn temperature_sensor_enable(&mut self, enable: bool) -> Result<(), Error<SpiE>> {
+    pub async fn temperature_sensor_enable(&mut self, enable: bool) -> Result<(), Error<SpiE>> {
         match enable {
             true => {
                 // Write 0 in all other register bits when using temperature sensor.
                 self.0.write_register(
                     Config::IOCFG0,
                     IOCFG0(0).modify().temp_sensor_enable(enable as u8).bits(),
-                )?;
+                ).await?;
             }
             false => {
                 self.0.modify_register(Config::IOCFG0, |r| {
                     IOCFG0(r).modify().temp_sensor_enable(enable as u8).bits()
-                })?;
+                }).await?;
             }
         }
 
@@ -254,57 +257,57 @@ where
     }
 
     /// Set the output drive strength on the GDO pins
-    pub fn set_gdo_drive_strength(&mut self, high_strength: bool) -> Result<(), Error<SpiE>> {
+    pub async fn set_gdo_drive_strength(&mut self, high_strength: bool) -> Result<(), Error<SpiE>> {
         // Set high (1) or low (0) output drive strength on the GDO pins.
         self.0.modify_register(Config::IOCFG1, |r| {
             IOCFG1(r).modify().gdo1_ds(high_strength as u8).bits()
-        })?;
+        }).await?;
         Ok(())
     }
 
     /// Sets the carrier frequency (in Hertz).
-    pub fn set_frequency(&mut self, hz: u64) -> Result<(), Error<SpiE>> {
+    pub async fn set_frequency(&mut self, hz: u64) -> Result<(), Error<SpiE>> {
         // Before altering any frequency programming register we
         // must stop the frequency synthesizer by going to Idle mode.
         // See section 21 "Frequency Programming" of the data sheet
         // (TI document SWRS061I).
-        self.set_radio_mode(RadioMode::Idle)?;
+        self.set_radio_mode(RadioMode::Idle).await?;
 
         let (freq0, freq1, freq2) = from_frequency(hz);
-        self.0.write_register(Config::FREQ0, freq0)?;
-        self.0.write_register(Config::FREQ1, freq1)?;
-        self.0.write_register(Config::FREQ2, freq2)?;
+        self.0.write_register(Config::FREQ0, freq0).await?;
+        self.0.write_register(Config::FREQ1, freq1).await?;
+        self.0.write_register(Config::FREQ2, freq2).await?;
         Ok(())
     }
 
     /// Sets the frequency synthesizer intermediate frequency (in Hertz).
-    pub fn set_freq_if(&mut self, hz: u64) -> Result<(), Error<SpiE>> {
+    pub async fn set_freq_if(&mut self, hz: u64) -> Result<(), Error<SpiE>> {
         self.0
-            .write_register(Config::FSCTRL1, FSCTRL1::default().freq_if(from_freq_if(hz)).bits())?;
+            .write_register(Config::FSCTRL1, FSCTRL1::default().freq_if(from_freq_if(hz)).bits()).await?;
         Ok(())
     }
 
     /// Sets the target value for the averaged amplitude from the digital channel filter.
-    pub fn set_magn_target(&mut self, target: TargetAmplitude) -> Result<(), Error<SpiE>> {
+    pub async fn set_magn_target(&mut self, target: TargetAmplitude) -> Result<(), Error<SpiE>> {
         self.0.modify_register(Config::AGCCTRL2, |r| {
             AGCCTRL2(r).modify().magn_target(target.into()).bits()
-        })?;
+        }).await?;
         Ok(())
     }
 
     /// Sets the maximum allowable DVGA gain.
-    pub fn set_max_dvga_gain(&mut self, gain: MaxDvgaGain) -> Result<(), Error<SpiE>> {
+    pub async fn set_max_dvga_gain(&mut self, gain: MaxDvgaGain) -> Result<(), Error<SpiE>> {
         self.0.modify_register(Config::AGCCTRL2, |r| {
             AGCCTRL2(r).modify().max_dvga_gain(gain.into()).bits()
-        })?;
+        }).await?;
         Ok(())
     }
 
     /// Sets the maximum allowable `LNA + LNA2` gain.
-    pub fn set_max_lna_gain(&mut self, gain: MaxLnaGain) -> Result<(), Error<SpiE>> {
+    pub async fn set_max_lna_gain(&mut self, gain: MaxLnaGain) -> Result<(), Error<SpiE>> {
         self.0.modify_register(Config::AGCCTRL2, |r| {
             AGCCTRL2(r).modify().max_lna_gain(gain.into()).bits()
-        })?;
+        }).await?;
         Ok(())
     }
 
@@ -312,21 +315,21 @@ where
     ///
     /// `AgcLnaPriority::LnaFirst` decreases `LNA` gain first.
     /// `AgcLnaPriority::Lna2First` decreases `LNA2` gain to minimum first.
-    pub fn set_agc_lna_priority(&mut self, priority: AgcLnaPriority) -> Result<(), Error<SpiE>> {
+    pub async fn set_agc_lna_priority(&mut self, priority: AgcLnaPriority) -> Result<(), Error<SpiE>> {
         self.0.modify_register(Config::AGCCTRL1, |r| {
             AGCCTRL1(r).modify().agc_lna_priority(priority.into()).bits()
-        })?;
+        }).await?;
         Ok(())
     }
 
     /// Sets the relative RSSI increase threshold for asserting carrier sense.
-    pub fn set_carrier_sense_relative_threshold(
+    pub async fn set_carrier_sense_relative_threshold(
         &mut self,
         threshold: CarrierSenseRelativeThreshold,
     ) -> Result<(), Error<SpiE>> {
         self.0.modify_register(Config::AGCCTRL1, |r| {
             AGCCTRL1(r).modify().carrier_sense_rel_thr(threshold.into()).bits()
-        })?;
+        }).await?;
         Ok(())
     }
 
@@ -338,83 +341,83 @@ where
     /// - `0b1000` (`-8`): absolute carrier sense threshold disabled
     /// - `0b1001..=0b1111` (`-7..=-1`): 7 dB to 1 dB below `MAGN_TARGET`
     /// - `0b0000..=0b0111` (`0..=7`): at `MAGN_TARGET` up to 7 dB above it
-    pub fn set_carrier_sense_threshold(&mut self, threshold: u8) -> Result<(), Error<SpiE>> {
+    pub async fn set_carrier_sense_threshold(&mut self, threshold: u8) -> Result<(), Error<SpiE>> {
         self.0.modify_register(Config::AGCCTRL1, |r| {
             AGCCTRL1(r).modify().carrier_sense_abs_thr(threshold.min(15)).bits()
-        })?;
+        }).await?;
         Ok(())
     }
 
     /// Sets the filter length (in FSK/MSK mode) or decision boundary (in OOK/ASK mode) for the AGC.
-    pub fn set_filter_length(&mut self, filter_length: FilterLength) -> Result<(), Error<SpiE>> {
+    pub async fn set_filter_length(&mut self, filter_length: FilterLength) -> Result<(), Error<SpiE>> {
         self.0.modify_register(Config::AGCCTRL0, |r| {
             AGCCTRL0(r).modify().filter_length(filter_length.into()).bits()
-        })?;
+        }).await?;
         Ok(())
     }
 
     /// Configures when to run automatic calibration.
-    pub fn set_autocalibration(&mut self, autocal: AutoCalibration) -> Result<(), Error<SpiE>> {
+    pub async fn set_autocalibration(&mut self, autocal: AutoCalibration) -> Result<(), Error<SpiE>> {
         self.0.modify_register(Config::MCSM0, |r| {
             MCSM0(r).modify().fs_autocal(autocal.into()).bits()
-        })?;
+        }).await?;
         Ok(())
     }
 
     /// Set Modem deviation setting.
-    pub fn set_deviation_hz(&mut self, deviation: u64) -> Result<(), Error<SpiE>> {
+    pub async fn set_deviation_hz(&mut self, deviation: u64) -> Result<(), Error<SpiE>> {
         let (mantissa, exponent) = from_deviation(deviation);
         self.0.write_register(
             Config::DEVIATN,
             DEVIATN::default().deviation_m(mantissa).deviation_e(exponent).bits(),
-        )?;
+        ).await?;
         Ok(())
     }
 
     /// Sets the data rate (in bits per second).
-    pub fn set_data_rate(&mut self, baud: u64) -> Result<(), Error<SpiE>> {
+    pub async fn set_data_rate(&mut self, baud: u64) -> Result<(), Error<SpiE>> {
         let (mantissa, exponent) = from_drate(baud);
         self.0
-            .modify_register(Config::MDMCFG4, |r| MDMCFG4(r).modify().drate_e(exponent).bits())?;
-        self.0.write_register(Config::MDMCFG3, MDMCFG3::default().drate_m(mantissa).bits())?;
+            .modify_register(Config::MDMCFG4, |r| MDMCFG4(r).modify().drate_e(exponent).bits()).await?;
+        self.0.write_register(Config::MDMCFG3, MDMCFG3::default().drate_m(mantissa).bits()).await?;
         Ok(())
     }
 
     /// Enable Forward Error Correction (FEC) with interleaving for packet payload
-    pub fn fec_enable(&mut self, enable: bool) -> Result<(), Error<SpiE>> {
+    pub async fn fec_enable(&mut self, enable: bool) -> Result<(), Error<SpiE>> {
         self.0.modify_register(Config::MDMCFG1, |r| {
             MDMCFG1(r).modify().fec_en(enable as u8).bits()
-        })?;
+        }).await?;
         Ok(())
     }
 
     /// Sets the minimum number of preamble bytes to be transmitted
-    pub fn set_num_preamble(&mut self, num_preamble: NumPreamble) -> Result<(), Error<SpiE>> {
+    pub async fn set_num_preamble(&mut self, num_preamble: NumPreamble) -> Result<(), Error<SpiE>> {
         self.0.modify_register(Config::MDMCFG1, |r| {
             MDMCFG1(r).modify().num_preamble(num_preamble.into()).bits()
-        })?;
+        }).await?;
         Ok(())
     }
 
     /// Selects CCA_MODE; Reflected in CCA signal.
-    pub fn set_cca_mode(&mut self, cca_mode: CcaMode) -> Result<(), Error<SpiE>> {
+    pub async fn set_cca_mode(&mut self, cca_mode: CcaMode) -> Result<(), Error<SpiE>> {
         self.0.modify_register(Config::MCSM1, |r| {
             MCSM1(r).modify().cca_mode(cca_mode.into()).bits()
-        })?;
+        }).await?;
         Ok(())
     }
 
     /// Sets the channel bandwidth (in Hertz).
-    pub fn set_channel_bandwidth(&mut self, bandwidth_hz: u64) -> Result<(), Error<SpiE>> {
+    pub async fn set_channel_bandwidth(&mut self, bandwidth_hz: u64) -> Result<(), Error<SpiE>> {
         let (mantissa, exponent) = from_chanbw(bandwidth_hz);
         self.0.modify_register(Config::MDMCFG4, |r| {
             MDMCFG4(r).modify().chanbw_m(mantissa).chanbw_e(exponent).bits()
-        })?;
+        }).await?;
         Ok(())
     }
 
     /// Configure the sync word to use, and at what level it should be verified.
-    pub fn set_sync_mode(&mut self, sync_mode: SyncMode) -> Result<(), Error<SpiE>> {
+    pub async fn set_sync_mode(&mut self, sync_mode: SyncMode) -> Result<(), Error<SpiE>> {
         let reset: u16 = (SYNC1::default().bits() as u16) << 8 | (SYNC0::default().bits() as u16);
 
         let (mode, word) = match sync_mode {
@@ -430,52 +433,52 @@ where
 
         self.0.modify_register(Config::MDMCFG2, |r| {
             MDMCFG2(r).modify().sync_mode(mode.into()).bits()
-        })?;
-        self.0.write_register(Config::SYNC1, ((word >> 8) & 0xff) as u8)?;
-        self.0.write_register(Config::SYNC0, (word & 0xff) as u8)?;
+        }).await?;
+        self.0.write_register(Config::SYNC1, ((word >> 8) & 0xff) as u8).await?;
+        self.0.write_register(Config::SYNC0, (word & 0xff) as u8).await?;
         Ok(())
     }
 
     /// Sets the Manchester encoding mode.
-    pub fn set_manchester_encoding(&mut self, enable: bool) -> Result<(), Error<SpiE>> {
+    pub async fn set_manchester_encoding(&mut self, enable: bool) -> Result<(), Error<SpiE>> {
         self.0.modify_register(Config::MDMCFG2, |r| {
             MDMCFG2(r).modify().manchester_en(enable as u8).bits()
-        })?;
+        }).await?;
         Ok(())
     }
 
     /// Set the modulation format of the radio signal.
-    pub fn set_modulation_format(
+    pub async fn set_modulation_format(
         &mut self,
         mod_format: ModulationFormat,
     ) -> Result<(), Error<SpiE>> {
         self.0.modify_register(Config::MDMCFG2, |r| {
             MDMCFG2(r).modify().mod_format(mod_format.into()).bits()
-        })?;
+        }).await?;
         Ok(())
     }
 
     /// Enable automatic flush of RX FIFO when CRC is not OK.
     /// This requires that only one packet is in the RX FIFO and that packet length is limited to the RX FIFO size.
-    pub fn crc_autoflush_enable(&mut self, enable: bool) -> Result<(), Error<SpiE>> {
+    pub async fn crc_autoflush_enable(&mut self, enable: bool) -> Result<(), Error<SpiE>> {
         self.0.modify_register(Config::PKTCTRL1, |r| {
             PKTCTRL1(r).modify().crc_autoflush(enable as u8).bits()
-        })?;
+        }).await?;
         Ok(())
     }
 
     /// When enabled, two status bytes will be appended to the payload of the packet.
     /// The status bytes contain RSSI and LQI values, as well as CRC OK.
-    pub fn append_status_enable(&mut self, enable: bool) -> Result<(), Error<SpiE>> {
+    pub async fn append_status_enable(&mut self, enable: bool) -> Result<(), Error<SpiE>> {
         self.0.rx_status_fields = enable;
         self.0.modify_register(Config::PKTCTRL1, |r| {
             PKTCTRL1(r).modify().append_status(enable as u8).bits()
-        })?;
+        }).await?;
         Ok(())
     }
 
     /// Configure device address, and address filtering.
-    pub fn set_address_filter(&mut self, filter: AddressFilter) -> Result<(), Error<SpiE>> {
+    pub async fn set_address_filter(&mut self, filter: AddressFilter) -> Result<(), Error<SpiE>> {
         self.0.address_field = true;
         let (mode, addr) = match filter {
             AddressFilter::Disabled => {
@@ -490,29 +493,29 @@ where
         };
         self.0.modify_register(Config::PKTCTRL1, |r| {
             PKTCTRL1(r).modify().adr_chk(mode.into()).bits()
-        })?;
-        self.0.write_register(Config::ADDR, addr)?;
+        }).await?;
+        self.0.write_register(Config::ADDR, addr).await?;
         Ok(())
     }
 
     /// Turn data whitening on / off.
-    pub fn white_data_enable(&mut self, enable: bool) -> Result<(), Error<SpiE>> {
+    pub async fn white_data_enable(&mut self, enable: bool) -> Result<(), Error<SpiE>> {
         self.0.modify_register(Config::PKTCTRL0, |r| {
             PKTCTRL0(r).modify().white_data(enable as u8).bits()
-        })?;
+        }).await?;
         Ok(())
     }
 
     /// Enable CRC calculation in TX and CRC check in RX
-    pub fn crc_enable(&mut self, enable: bool) -> Result<(), Error<SpiE>> {
+    pub async fn crc_enable(&mut self, enable: bool) -> Result<(), Error<SpiE>> {
         self.0.modify_register(Config::PKTCTRL0, |r| {
             PKTCTRL0(r).modify().crc_en(enable as u8).bits()
-        })?;
+        }).await?;
         Ok(())
     }
 
     /// Configure packet mode, and length.
-    pub fn set_packet_length(&mut self, length: PacketLength) -> Result<(), Error<SpiE>> {
+    pub async fn set_packet_length(&mut self, length: PacketLength) -> Result<(), Error<SpiE>> {
         let (format, pktlen) = match length {
             PacketLength::Fixed(limit) => (LengthConfig::FIXED, limit),
             PacketLength::Variable(max_limit) => {
@@ -523,39 +526,39 @@ where
         };
         self.0.modify_register(Config::PKTCTRL0, |r| {
             PKTCTRL0(r).modify().length_config(format.into()).bits()
-        })?;
-        self.0.write_register(Config::PKTLEN, pktlen)?;
+        }).await?;
+        self.0.write_register(Config::PKTLEN, pktlen).await?;
         Ok(())
     }
 
     /// Read hardware information: part number for CC1101 and current version number
-    pub fn get_hw_info(&mut self) -> Result<(u8, u8), Error<SpiE>> {
-        let partnum = self.0.read_register(Status::PARTNUM)?;
-        let version = self.0.read_register(Status::VERSION)?;
+    pub async fn get_hw_info(&mut self) -> Result<(u8, u8), Error<SpiE>> {
+        let partnum = self.0.read_register(Status::PARTNUM).await?;
+        let version = self.0.read_register(Status::VERSION).await?;
         Ok((partnum, version))
     }
 
     /// Read Frequency Offset Estimate from Demodulator
     /// Frequency offset compensation is only supported for 2-FSK, GFSK, 4-FSK, and MSK modulation.
     /// This register will read 0 when using ASK or OOK modulation.
-    pub fn get_est_freq_offset(&mut self) -> Result<i32, Error<SpiE>> {
-        Ok(to_frequency_offset(self.0.read_register(Status::FREQEST)?))
+    pub async fn get_est_freq_offset(&mut self) -> Result<i32, Error<SpiE>> {
+        Ok(to_frequency_offset(self.0.read_register(Status::FREQEST).await?))
     }
 
     /// Read Link Quality Indicator.
     /// Note: Register field LQI.CRC_OK is ignored in this read because it's available also in the PKTSTATUS.CRC_OK register field.
-    pub fn get_lqi(&mut self) -> Result<u8, Error<SpiE>> {
-        Ok(LQI(self.0.read_register(Status::LQI)?).lqi())
+    pub async fn get_lqi(&mut self) -> Result<u8, Error<SpiE>> {
+        Ok(LQI(self.0.read_register(Status::LQI).await?).lqi())
     }
 
     /// Received Signal Strength Indicator is an estimate of the signal power level in the chosen channel.
-    pub fn get_rssi_dbm(&mut self) -> Result<i16, Error<SpiE>> {
-        Ok(from_rssi_to_rssi_dbm(self.0.read_register(Status::RSSI)?))
+    pub async fn get_rssi_dbm(&mut self) -> Result<i16, Error<SpiE>> {
+        Ok(from_rssi_to_rssi_dbm(self.0.read_register(Status::RSSI).await?))
     }
 
     /// Read the Machine State
-    pub fn get_machine_state(&mut self) -> Result<MachineState, Error<SpiE>> {
-        let marcstate = MARCSTATE(self.0.read_register(Status::MARCSTATE)?);
+    pub async fn get_machine_state(&mut self) -> Result<MachineState, Error<SpiE>> {
+        let marcstate = MARCSTATE(self.0.read_register(Status::MARCSTATE).await?);
 
         match MachineState::try_from(marcstate.marc_state()) {
             Ok(state) => Ok(state),
@@ -566,13 +569,13 @@ where
     }
 
     /// Read the Current GDOx Status and Packet Status
-    pub fn get_packet_status(&mut self) -> Result<PacketStatus, Error<SpiE>> {
-        Ok(PKTSTATUS(self.0.read_register(Status::PKTSTATUS)?).into())
+    pub async fn get_packet_status(&mut self) -> Result<PacketStatus, Error<SpiE>> {
+        Ok(PKTSTATUS(self.0.read_register(Status::PKTSTATUS).await?).into())
     }
 
     /// Read number of bytes in TX FIFO
-    pub fn get_tx_bytes(&mut self) -> Result<u8, Error<SpiE>> {
-        let txbytes = TXBYTES(self.0.read_register(Status::TXBYTES)?);
+    pub async fn get_tx_bytes(&mut self) -> Result<u8, Error<SpiE>> {
+        let txbytes = TXBYTES(self.0.read_register(Status::TXBYTES).await?);
         let num_txbytes: u8 = txbytes.num_txbytes();
 
         if txbytes.txfifo_underflow() != 0 {
@@ -583,8 +586,8 @@ where
     }
 
     /// Read number of bytes in RX FIFO
-    pub fn get_rx_bytes(&mut self) -> Result<u8, Error<SpiE>> {
-        let rxbytes = RXBYTES(self.0.read_register(Status::RXBYTES)?);
+    pub async fn get_rx_bytes(&mut self) -> Result<u8, Error<SpiE>> {
+        let rxbytes = RXBYTES(self.0.read_register(Status::RXBYTES).await?);
         let num_rxbytes: u8 = rxbytes.num_rxbytes();
 
         if rxbytes.rxfifo_overflow() != 0 {
@@ -595,7 +598,7 @@ where
     }
 
     /// Read data from FIFO
-    pub fn read_data(
+    pub async fn read_data(
         &mut self,
         length: &mut Option<u8>,
         address: &mut Option<u8>,
@@ -628,7 +631,7 @@ where
                 Access::Read,
                 &mut optional_fields[..num_of_optional_fields],
                 data,
-            )?;
+            ).await?;
 
             if self.0.length_field {
                 *length = Some(optional_fields[index]);
@@ -654,7 +657,7 @@ where
     }
 
     /// Write data into FIFO
-    pub fn write_data(
+    pub async fn write_data(
         &mut self,
         length: &mut Option<u8>,
         address: &mut Option<u8>,
@@ -689,7 +692,7 @@ where
                 Access::Write,
                 &mut optional_fields[..num_of_optional_fields],
                 data,
-            )?;
+            ).await?;
         } else {
             return Err(Error::UserInputError(UserError::ArrayTooLong(data.len())));
         }
@@ -705,9 +708,9 @@ where
     /// 5.  set_raw_mode() was written with specific application in mind
     /// ------------------------------------------------------------------------
 
-    fn await_machine_state(&mut self, target_state: MachineState) -> Result<(), Error<SpiE>> {
+    async fn await_machine_state(&mut self, target_state: MachineState) -> Result<(), Error<SpiE>> {
         loop {
-            let machine_state = self.get_machine_state()?;
+            let machine_state = self.get_machine_state().await?;
             if target_state == machine_state {
                 break;
             }
@@ -717,60 +720,60 @@ where
 
     /// Configure some default settings, to be removed in the future.
     #[rustfmt::skip]
-    pub fn set_defaults(&mut self) -> Result<(), Error<SpiE>> {
-        self.reset_chip()?;
+    pub async fn set_defaults(&mut self) -> Result<(), Error<SpiE>> {
+        self.reset_chip().await?;
 
-        self.white_data_enable(false)?;
+        self.white_data_enable(false).await?;
 
-        self.set_freq_if(203_125)?;
+        self.set_freq_if(203_125).await?;
 
         self.0.write_register(Config::MDMCFG2, MDMCFG2::default()
             .dem_dcfilt_off(1).bits()
-        )?;
+        ).await?;
 
-        self.set_autocalibration(AutoCalibration::FromIdle)?;
+        self.set_autocalibration(AutoCalibration::FromIdle).await?;
 
-        self.set_max_lna_gain(MaxLnaGain::BelowMax9_2)?;
+        self.set_max_lna_gain(MaxLnaGain::BelowMax9_2).await?;
 
         Ok(())
     }
 
     /// Set radio in Idle/Sleep/Calibrate/Transmit/Receive mode.
-    pub fn set_radio_mode(&mut self, radio_mode: RadioMode) -> Result<(), Error<SpiE>> {
+    pub async fn set_radio_mode(&mut self, radio_mode: RadioMode) -> Result<(), Error<SpiE>> {
         let target = match radio_mode {
             RadioMode::Idle => {
-                self.exit_rx_tx()?;
+                self.exit_rx_tx().await?;
                 MachineState::IDLE
             }
             RadioMode::Sleep => {
-                self.set_radio_mode(RadioMode::Idle)?;
-                self.enter_power_down_mode()?;
+                self.set_radio_mode(RadioMode::Idle).await?;
+                self.enter_power_down_mode().await?;
                 MachineState::SLEEP
             }
             RadioMode::Calibrate => {
-                self.set_radio_mode(RadioMode::Idle)?;
-                self.cal_freq_synth_and_turn_off()?;
+                self.set_radio_mode(RadioMode::Idle).await?;
+                self.cal_freq_synth_and_turn_off().await?;
                 MachineState::MANCAL
             }
             RadioMode::Transmit => {
-                self.set_radio_mode(RadioMode::Idle)?;
-                self.enable_tx()?;
+                self.set_radio_mode(RadioMode::Idle).await?;
+                self.enable_tx().await?;
                 MachineState::TX
             }
             RadioMode::Receive => {
-                self.set_radio_mode(RadioMode::Idle)?;
-                self.enable_rx()?;
+                self.set_radio_mode(RadioMode::Idle).await?;
+                self.enable_rx().await?;
                 MachineState::RX
             }
         };
-        self.await_machine_state(target)
+        self.await_machine_state(target).await
     }
 
-    fn rx_bytes_available(&mut self) -> Result<u8, Error<SpiE>> {
+    async fn rx_bytes_available(&mut self) -> Result<u8, Error<SpiE>> {
         let mut last = 0;
 
         loop {
-            let num_rxbytes = self.get_rx_bytes()?;
+            let num_rxbytes = self.get_rx_bytes().await?;
 
             if (num_rxbytes > 0) && (num_rxbytes == last) {
                 break;
@@ -784,18 +787,18 @@ where
     /// Should also be able to configure MCSM1.RXOFF_MODE to declare what state
     /// to enter after fully receiving a packet.
     /// Possible targets: IDLE, FSTON, TX, RX
-    pub fn receive(&mut self, addr: &mut u8, buf: &mut [u8]) -> Result<u8, Error<SpiE>> {
-        match self.rx_bytes_available() {
+    pub async fn receive(&mut self, addr: &mut u8, buf: &mut [u8]) -> Result<u8, Error<SpiE>> {
+        match self.rx_bytes_available().await {
             Ok(_nbytes) => {
                 let mut length: Option<u8> = Some(0);
                 let mut address: Option<u8> = Some(0);
                 let mut rssi: Option<i16> = Some(0);
                 let mut lqi: Option<u8> = Some(0);
-                self.read_data(&mut length, &mut address, &mut rssi, &mut lqi, buf)?;
+                self.read_data(&mut length, &mut address, &mut rssi, &mut lqi, buf).await?;
                 *addr = address.unwrap();
-                let lqi = self.0.read_register(Status::LQI)?;
-                self.await_machine_state(MachineState::IDLE)?;
-                self.flush_rx_fifo_buffer()?;
+                let lqi = self.0.read_register(Status::LQI).await?;
+                self.await_machine_state(MachineState::IDLE).await?;
+                self.flush_rx_fifo_buffer().await?;
                 if (lqi >> 7) != 1 {
                     Err(Error::CrcMismatch)
                 } else {
@@ -803,18 +806,18 @@ where
                 }
             }
             Err(err) => {
-                self.flush_rx_fifo_buffer()?;
+                self.flush_rx_fifo_buffer().await?;
                 Err(err)
             }
         }
     }
 
     /// Configures raw data to be passed through, without any packet handling.
-    pub fn set_raw_mode(&mut self) -> Result<(), Error<SpiE>> {
+    pub async fn set_raw_mode(&mut self) -> Result<(), Error<SpiE>> {
         // Serial data output.
-        self.set_gdo0_config(GdoCfg::SERIAL_DATA_OUT)?;
+        self.set_gdo0_config(GdoCfg::SERIAL_DATA_OUT).await?;
         // Disable data whitening and CRC, fixed packet length, asynchronous serial mode.
-        self.0.write_register(Config::PKTCTRL0, 0x30)?;
+        self.0.write_register(Config::PKTCTRL0, 0x30).await?;
         Ok(())
     }
 }

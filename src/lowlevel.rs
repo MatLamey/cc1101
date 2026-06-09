@@ -1,6 +1,6 @@
 //! Low level unrestricted access to the CC1101 radio chip.
 
-use hal::spi::{Operation, SpiDevice};
+use crate::hal_async::spi::{Operation, SpiDevice};
 
 #[macro_use]
 mod macros;
@@ -40,19 +40,19 @@ where
         Ok(cc1101)
     }
 
-    pub fn read_register<R>(&mut self, reg: R) -> Result<u8, SpiE>
+    pub async fn read_register<R>(&mut self, reg: R) -> Result<u8, SpiE>
     where
         R: Into<Register>,
     {
         let mut buffer = [reg.into().raddr(access::Mode::Single), BLANK_BYTE];
 
-        self.spi.transfer_in_place(&mut buffer)?;
+        self.spi.transfer_in_place(&mut buffer).await?;
 
         self.status = Some(StatusByte::from(buffer[0]));
         Ok(buffer[1])
     }
 
-    pub fn access_fifo(
+    pub async fn access_fifo(
         &mut self,
         access: access::Access,
         optional_fields: &mut [u8],
@@ -64,23 +64,23 @@ where
             self.spi.transaction(&mut [
                 Operation::TransferInPlace(&mut buffer),
                 Operation::TransferInPlace(data),
-            ])?;
+            ]).await?;
         } else {
             self.spi.transaction(&mut [
                 Operation::TransferInPlace(&mut buffer),
                 Operation::TransferInPlace(optional_fields),
                 Operation::TransferInPlace(data),
-            ])?;
+            ]).await?;
         }
 
         self.status = Some(StatusByte::from(buffer[0]));
         Ok(())
     }
 
-    pub fn write_cmd_strobe(&mut self, cmd: Command) -> Result<(), SpiE> {
+    pub async fn write_cmd_strobe(&mut self, cmd: Command) -> Result<(), SpiE> {
         let mut buffer = [cmd.addr(access::Access::Write, access::Mode::Single)];
 
-        self.spi.transfer_in_place(&mut buffer)?;
+        self.spi.transfer_in_place(&mut buffer).await?;
 
         if cmd == Command::SNOP {
             // SNOP is the only command with no effect and therefore can be used to get access to the chip status byte
@@ -93,25 +93,25 @@ where
         Ok(())
     }
 
-    pub fn write_register<R>(&mut self, reg: R, byte: u8) -> Result<(), SpiE>
+    pub async fn write_register<R>(&mut self, reg: R, byte: u8) -> Result<(), SpiE>
     where
         R: Into<Register>,
     {
         let mut buffer = [reg.into().waddr(access::Mode::Single), byte];
 
-        self.spi.transfer_in_place(&mut buffer)?;
+        self.spi.transfer_in_place(&mut buffer).await?;
 
         self.status = Some(StatusByte::from(buffer[0]));
         Ok(())
     }
 
-    pub fn modify_register<R, F>(&mut self, reg: R, f: F) -> Result<(), SpiE>
+    pub async fn modify_register<R, F>(&mut self, reg: R, f: F) -> Result<(), SpiE>
     where
         R: Into<Register> + Copy,
         F: FnOnce(u8) -> u8,
     {
-        let r = self.read_register(reg)?;
-        self.write_register(reg, f(r))?;
+        let r = self.read_register(reg).await?;
+        self.write_register(reg, f(r)).await?;
 
         Ok(())
     }
