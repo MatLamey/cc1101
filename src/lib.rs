@@ -531,6 +531,14 @@ where
         Ok(())
     }
 
+    /// Set the TX FIFO and RX FIFO threshold level.
+    pub async fn set_fifo_threshold(&mut self, threshold: FifoThreshold) -> Result<(), Error<SpiE>> {
+        self.0.modify_register(Config::FIFOTHR, |r| {
+            FIFOTHR(r).modify().fifo_thr(threshold.into()).bits()
+        }).await?;
+        Ok(())
+    }
+
     /// Read hardware information: part number for CC1101 and current version number
     pub async fn get_hw_info(&mut self) -> Result<(u8, u8), Error<SpiE>> {
         let partnum = self.0.read_register(Status::PARTNUM).await?;
