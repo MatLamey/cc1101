@@ -746,22 +746,26 @@ where
                 MachineState::IDLE
             }
             RadioMode::Sleep => {
-                self.set_radio_mode(RadioMode::Idle).await?;
+                self.exit_rx_tx().await?;
+                self.await_machine_state(MachineState::IDLE).await?;
                 self.enter_power_down_mode().await?;
                 MachineState::SLEEP
             }
             RadioMode::Calibrate => {
-                self.set_radio_mode(RadioMode::Idle).await?;
+                self.exit_rx_tx().await?;
+                self.await_machine_state(MachineState::IDLE).await?;
                 self.cal_freq_synth_and_turn_off().await?;
                 MachineState::MANCAL
             }
             RadioMode::Transmit => {
-                self.set_radio_mode(RadioMode::Idle).await?;
+                self.exit_rx_tx().await?;
+                self.await_machine_state(MachineState::IDLE).await?;
                 self.enable_tx().await?;
                 MachineState::TX
             }
             RadioMode::Receive => {
-                self.set_radio_mode(RadioMode::Idle).await?;
+                self.exit_rx_tx().await?;
+                self.await_machine_state(MachineState::IDLE).await?;
                 self.enable_rx().await?;
                 MachineState::RX
             }
